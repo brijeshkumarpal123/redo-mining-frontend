@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>REDO Mining</title>
+<meta name="theme-color" content="#000000">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://unpkg.com/@tonconnect/ui@2/dist/tonconnect-ui.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#000;--c1:#151515;--c2:#0a0a0a;--ln:#262626;--mut:#8d8d8d;--ok:#6ee7a0;--hd:"Fredoka","Trebuchet MS",system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font:500 15px/1.35 "Inter",system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:14px 16px 120px}
+h1{font:600 30px/1.1 var(--hd);margin:16px 0 6px}h2{font:600 17px var(--hd);margin:22px 0 10px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.card{background:linear-gradient(150deg,var(--c1),var(--c2) 70%);border:1px solid var(--ln);border-radius:26px;padding:18px;margin-bottom:12px}
+.card.w{background:#fff;color:#000;border-color:#fff}.card.w .m{color:#555}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.m{color:var(--mut);font-size:13px}.up{color:var(--mut);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.num{font:700 44px/1 var(--hd);letter-spacing:-1.2px}
+button{font:600 15px var(--hd);cursor:pointer;border-radius:999px;padding:11px 18px;border:1px solid #2c2c2c;background:#121212;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.p{background:#fff;color:#000;border-color:#fff;box-shadow:0 8px 26px rgba(255,255,255,.22)}
+button.k{background:#000;color:#fff}button.f{width:100%;padding:14px}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pill{background:#121212;border:1px solid var(--ln);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600}
+.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#5eead4,#14b8a6);display:grid;place-items:center;font:600 18px var(--hd);color:#fff;flex:none;background-size:cover}
+.hero{position:relative;width:200px;height:200px;margin:8px auto 4px;display:grid;place-items:center}
+.hero:before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#2a2a2a 0,#000 68%)}
+.hero:after{content:"";position:absolute;inset:6px;border-radius:50%;border:2px solid transparent;border-right-color:#3a3a3a;border-top-color:#222;transform:rotate(25deg)}
+.hero img{position:relative;width:150px;height:150px;border-radius:50%;z-index:1;box-shadow:0 0 40px rgba(255,255,255,.12)}
+.dot{position:absolute;width:5px;height:5px;border-radius:50%;background:#888}
+.bar{height:14px;border-radius:9px;background:#1c1c1c;border:1px solid #2a2a2a;overflow:hidden;margin:14px 0 10px}
+.bar i{display:block;height:100%;border-radius:9px;background:repeating-linear-gradient(135deg,#f3f0e8 0 9px,#8f8c84 9px 18px)}
+.g3,.g4{display:grid;gap:10px}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.st{background:#101010;border:1px solid var(--ln);border-radius:18px;padding:12px 8px;text-align:center}
+.st b{display:block;font:600 18px var(--hd);margin-top:4px}
+.ic{width:48px;height:48px;border-radius:16px;background:#141414;border:1px solid var(--ln);display:grid;place-items:center;flex:none}
+.ic img{width:36px;height:36px;border-radius:50%}
+.rn{display:inline-block;background:#fff;color:#000;border-radius:999px;font:700 12px var(--hd);padding:1px 9px;margin-top:-10px;position:relative}
+.tag{border:1px solid var(--ln);border-radius:999px;padding:3px 10px;font-size:12px;color:#ddd}
+.lnk{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#000;border:1px solid var(--ln);border-radius:20px;padding:10px 10px 10px 18px;margin:14px 0 10px}
+.lnk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#bbb}
+.ib{width:48px;height:48px;padding:0;border-radius:16px}
+.paid{display:flex;align-items:center;gap:14px}.paid b{flex:1}.ok{color:var(--ok)}
+.cal{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
+.day{aspect-ratio:1;border:1px solid var(--ln);border-radius:14px;background:#101010;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--mut)}
+.day b{font:600 14px var(--hd);color:#fff}.day.s{border-color:#777}.day.d{background:#fff;color:#000}.day.d b{color:#000}.day.n{outline:2px solid #fff}
+.wheel{position:relative;width:250px;height:250px;margin:16px auto 8px}.wheel svg.w{width:100%;height:100%;transition:transform 4s cubic-bezier(.12,.7,.1,1);filter:drop-shadow(0 0 18px rgba(255,255,255,.18))}.wheel .ptr{position:absolute;top:-8px;left:50%;transform:translateX(-50%);border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid #fff;z-index:2;filter:drop-shadow(0 0 6px #fff)}.wheel .hub{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:2px solid #fff;background:#000;z-index:2}
+.note{border:1px dashed #333;border-radius:18px;padding:14px;color:var(--mut);font-size:14px}
+.tab{display:none}.tab.on{display:block}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(448px,calc(100% - 24px));display:flex;justify-content:space-between;background:rgba(14,14,14,.96);border:1px solid #2a2a2a;border-radius:32px;padding:8px;z-index:5}
+nav button{flex:1;flex-direction:column;gap:3px;border:0;background:none;color:#8d8d8d;font:500 12px "Inter",sans-serif;padding:8px 0;border-radius:24px}
+nav button.on{background:#fff;color:#000;box-shadow:0 0 22px rgba(255,255,255,.35);font-weight:600}
+#toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#1c1c1c;border:1px solid #333;border-radius:999px;padding:10px 18px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;text-align:center;max-width:90%}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.wheel svg.w{transition:none}}
+</style></head><body>
+<div id="toast" role="status"></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></symbol>
+<symbol id="i-shop" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6.5"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></symbol>
+<symbol id="i-task" viewBox="0 0 24 24"><path d="m3 6 2 2 3-3M3 13l2 2 3-3M11 7h10M11 14h10M11 20h10"/></symbol>
+<symbol id="i-wal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4zM3 9h14"/></symbol>
+<symbol id="i-usr" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></symbol>
+<symbol id="i-cp" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+<symbol id="i-snd" viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.5 2.5 7zM10 13l11-10"/></symbol>
+<symbol id="i-gft" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-4 0-5-5-1.5-4.5C12 3.7 12 8 12 8zm0 0c4 0 5-5 1.5-4.5C12 3.7 12 8 12 8z"/></symbol>
+<symbol id="i-pct" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></symbol>
+<symbol id="i-chk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+<symbol id="i-rf" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v4h-4"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M14 8l4 4-4 4M18 12H9"/></symbol>
+<symbol id="i-ton" viewBox="0 0 56 56"><circle cx="28" cy="28" r="28" fill="#0098EA" stroke="none"/><path stroke="none" fill="#fff" d="M37.5603 15.6277H18.4386C14.9228 15.6277 12.6944 19.4202 14.4632 22.4861L26.2644 42.9409C27.0345 44.2765 28.9644 44.2765 29.7345 42.9409L41.5381 22.4861C43.3045 19.4251 41.0761 15.6277 37.5627 15.6277H37.5603ZM26.2548 36.8068L23.6847 31.8327L17.4833 20.7414C17.0742 20.0315 17.5795 19.1218 18.4362 19.1218H26.2524V36.8092L26.2548 36.8068ZM38.5108 20.7391L32.3118 31.8351L29.7417 36.8068V19.1194H37.5579C38.4146 19.1194 38.9199 20.0291 38.5108 20.7391Z"/></symbol>
+<symbol id="i-shd" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.500 7-4.500 7-9V6zM9 12l2.500 2.500L15.500 10"/></symbol>
+<symbol id="i-go" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</defs></svg>
+<div id="demo" style="display:none;background:#fff;color:#000;text-align:center;font:600 12px Inter,sans-serif;padding:6px">DEMO MODE: balances, payments and rewards here are not real. Set the API address in CFG to go live.</div>
+<main>
+
+<section class="tab on" id="home">
+  <div class="row"><div class="row" style="justify-content:flex-start"><div class="av avt">S</div><div><b style="font:600 19px var(--hd)" class="unm">Telegram User</b><div class="m">Level <span class="lv">1</span> · Newbie</div></div></div><button class="pill" data-go="wallet" id="wpill" style="font:600 14px Inter">Connect</button></div>
+  <div class="hero"><i class="dot" style="left:20px;top:80px"></i><i class="dot" style="right:30px;top:40px"></i><i class="dot" style="left:60px;bottom:50px"></i><img alt="REDO logo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAEAAQADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD7+ooHSigAooooAKKKKACiiigAorzL4r/H74XfBnTjJ408RxJfsm+HSbTE15N6YjB+UH+8xVfevg/4rf8ABQP4k+Knm034cWEHg7TGyoum23F9IPXcRsj+iqSP71AH6PeK/HHg7wLpB1Pxj4n0rQ7QDIkv7lYt/soJyx9hk181eOP+Cg3wZ8OPJbeFLLWfFtypID28X2W3J/66S4b8Qhr8x9d8Q694n1mXV/Emtahq9/KcvdX1w00jf8CYk1m0AfYviz/got8WdVd4/Cnhrw74egOdryI95MP+BMVT/wAcrx/Xf2r/ANofxC7m9+KWtW6t/BpxSzA9h5Sqa8aozQB0ep+P/HetOX1jxp4h1Anr9q1GaXP/AH0xrAlnnmO6aaSQnu7E/wA6jooAkjmmhYNFK8ZHdWIre0zx9460V1fR/GfiDTypyPsuozRY/wC+WFc7RQB7JoP7V37Q3h10Nl8UtauFX+DUCl4D7HzVavYfCn/BRb4s6U6R+KvDfh3xDAMbnjR7OZv+BKWT/wAcr46ooA/UnwP/AMFB/g14ieO28V2Os+ErliAZJ4vtduD/AL8Xzfmgr6W8KeOfB3jrSBqfg7xPpWuWuMmSwuVl2ezAHKn2IBr8IK0tD8Qa74Z1mLVvDms3+k38Ryl1YztDIv0ZSDQB+9lFfmB8Kf8AgoF8SvCkkGnfEayg8Y6WuFNyALe+jHrvA2SfRlBP96vvD4T/ALQPws+M1iG8GeI4m1AJvl0i8Hk3kXrmMn5gP7ylh70Aen0UUUAFFFFABRRRQAUUUUAFFA6UUAFFFFABRRXmvxn+OPgf4HeCG13xZeb7qUEWOlQEG4vXHZR2UcZc8D3JAIB23iHxHoPhLw1deIPE2rWmlaXaJ5k93dyBEQfU9z0AHJPAr8+fj1+35rGsvdeGfgpHJpWn8xyeIblMXMw6HyUP+qH+02W9lNfOPxt/aB8f/HTxSb7xNfG20mFybHRLZyLa1HY4/jfHV259MDivKaALN/qF/q2qT6lql9cXt7cOZJrm5kMkkjHqWZiST7mq/FHSk70ALRSUUALRikooAWiul0fwPrGqRLcTBbK2PIkmB3MPZev8q6RPAGiQR/v7y7nbuQQg/LBp2YHm1Fd9d+CNJKn7Nd3MTf7ZDj+QrmNS8OahpwaTaLiEf8tIucfUdRRYDIopKKQCgUUlFAC1YsNQvtK1ODUtLvbiyvbdxJDc20hjkjYdCrDBB9xVaigD7i+Av7fms6LJbeGvjVHLq+ncRx+ILePN1COg85BxKv8AtDDezGv0I8O+JNB8XeGrTxD4Z1e01XS7tN8F3ayB0cfUdCOhB5B4NfgrXq3wS/aB8f8AwL8UfbvDF8bnSZ3BvtEunJtroeuP4Hx0defXI4oA/aiivNfgx8cfA3xx8ErrvhK92XUIUX2lXBAuLJz2Yd1POHHB+oIHpVABRRRQAUUUUAA6UUUUAFFFeafHL40eG/gd8KrnxZrjLPdvmHTdNV9r3s+OFHoo6s3Ye5AIBjftDftDeF/gJ4D+3X3l6h4ivVZdK0ZXw0zDjzHxysSnq3foOen5G/EH4heLPih48vPF/jPVZL/Urpup4jhQfdjjXoiDsB9Tkkmj4g/EDxR8T/iHqHjPxdqDXmp3r5PZIUH3Yo1/hRRwB/MkmuXoAXFFFJQAv4UYo6UlABS4pKsWVnc6jqEVlZxGSeVtqqP89KACzs7q/vUtLKB5pnOFRBkmvS9B8H2WhIt5qfl3V/1C9Y4fp6n3/L1rV0nRrDwvpPkQFZLtx+/uMcsfQeij0qpd3rOxGatIRdudTyT81Zst+SetUZJCSearsx60wL7XWe9RmYnocVQ8w0okPrQBV1DQLS+3Sw4t5z3UfK31H9a5O8srmxuTBcxFG7Hsw9Qe9d0svPJqSa3tr60NvdRiRD09VPqD2pOIHnOKK1NX0W40uTeMyWzH5ZAOnsfQ1ldagYtGMUUlABS4opKAOo+H/wAQvFvww8d2fi/wXqsmn6lbHqOUmT+KORejoccg/XggGv1y/Z5/aG8LfHvwH9usfL0/xFZIo1XRmfLQsePMjzy0THo3boeev4y11Hw++IHij4YfEPT/ABn4Q1BrPUrJ8jukyH70Ui/xIw4I/HggGgD91qK80+Bvxo8NfHH4V23izQmWC7TEOpaazZksp8cofVT1Vu49wQPS6ACiiigAooooAy/EniLRvCXhHUfE3iG+jstL06Brm5uJDwiKMn6nsAOSSAK/Gr9oH42a38dPi/d+J78y2+lQE2+k6czZFrbg8ZHTe33mPrx0Ar6O/b7+Pb614mX4KeGbz/iXaa6z63LG3E9z1SDPdYwQxH94gdUr4doASlxRwKTvQAUuKO1GaAEpcUCjPFABXrPg7QI9A0X+0LuMf2jcrn5usKHov1PU/lXLeANATUtYbU7yPdaWZDAHo8nYfh1P4etd1ql0XlIB69aqKEyjeXTSOcE4rObLGpypZsml8oVYioU4qCRTitAx81BJHQBmvkUwPzViWPFVSuHpgTBvSp4pSO9VAakU96BGn+6uLdoZUV43GGVuhridc0STSrgSR5e1kPyOex/un3rrIZNp5qzNFDfWUlpcLujcYPqD2I96lopM80oxVm+spNP1CW0m+8h4PZh2NVs1mMSlxRRmgBKKKXNAHqn7P/xt1v4F/F218T2HmXGlT4t9W05WwLq3J5x23r95T68dCa/ZTw34i0bxd4R07xP4evo77S9RgW5triPo6MMj6HsQeQQQa/BavuL9gP49PoviZ/gr4mvf+JdqTtPokkrcQXPV4AT0WQZYD+8D3egD9HKKKKAAdK8w/aC+LFr8GPgHrXjNmjbUAn2XTIX/AOWt1ICIxjuF5cj+6hr08dK/MD/goF8Vn8V/HC1+HOnXO7S/DEebhVPyyXkqhnJ9dibF9iXoA+SdQv73VdWutU1K5kury6leeeeU5aWRiWZie5JJNV6KOtACUUtFACUUtFACVJDDLcXMcEKF5JGCKo6kk4Apgrt/hvpAudbk1aZMxWgwme8h6fkMn8qEB3Nlp8Og+GoNNixmNcyMP4nP3j+f9Kyn3Syknua1dRkMkmwHr1qvHAAM4rQRWEGE96DEavCLNOMIx0qhGWY8dsVXkTAzitWSLiqUqdqAMuaP2qhIuDWvOOKzZhyeKAKhyDT1akemKccUrjZYVqtQy9s1RBp6ybWBoEQeJrEXWmi9QfvYPvY7p/8AW/xrjq9ERlkQpIMow2sD3Brgry3NpfzWzf8ALNiAfUdjUSGV6KWipGHSkopaAEqxYX95peq22p6dcyW15ayrPBPEcNHIpDKwPYggGq9LQB+137P3xYtfjN8A9F8Zo0Y1Ap9l1OFP+WV3GAJBjsG4cf7LivT6/MD/AIJ/fFZvCnxwuvh1qVzt0vxPH/o6sflS8iBZMem9N6+5CV+n9AHP+OfFlh4E+Geu+MtTI+y6RYy3jqTjfsUkKPdjgD3Nfhnr+uah4m8V6n4j1aYzX+pXUl5cSE/ekkYsx/Mmv02/4KEeOG8O/s0WfhO2mKXHiTUUhdQcEwQ/vX/8fEI/Gvy4xxQAUlLiigBKKWg0AJRS4o4oABnsK9t8P6aNE8I2tmQFmK+bN/vtyfy4H4V5l4L0v+1fGFrHIu6GE+fJ9F5A/E4FevXj7sjPU1UQM8KXlLnvUypSKvNTqtUIaqUpXipQKQiqEVJV4qhMlaUgqpMooAyJ1+Yj0FZ04AzWpOMFj1zWZP1NICi9RYJ7VOyjNMPWkMaCcc0ZzS4oxSuBZhf5RXPeJ4AupRXA6Spg/UcfyxW9EKoeJIg2jxy945R+RB/wFJ7AcrSUtHapGJRS0AUAJRSmkoA0dA1vUPDXivTfEWkzGG/066jvLeQfwyRsGU/mBX7neBvFdh46+GuheMtMI+y6vYxXiKDnZvUEqfcEkH3FfhDX6j/8E9/HLeIv2arzwnczF7nw3qLwopOSLeb96n/j/nD8KAPnv/gor4rbVf2h9E8KRyEwaJpCuyZ6TTuWb/xxIq+PK9j/AGrNdbxF+2R4+vjJvWHUjZJznAgRYcD/AL9mvG6ADNFLRQAZpKXFFABSUU5VLMFUEsTgAUAeofDXThb6Bc6o6/Pcv5aH/YX/ABJP5V08zbpKNPtF0zQLTT1/5YxBW/3scn880wnLZq0IcvFSA1EGFOVqYE4NDGow1BIpgNcZFU5uh9hVp24qnK2VNFxGZc96zJh1rRuSBWdLzmkMpt3qE1YkqE9aTGKBQV5qRRTitIBIgAar63GX0C4A/h2t+RFWkGDS3kfm6VdR92ibH5ZpXA4GkopcUgCjNFAFACCjNLSUAFfYn/BOrxY2lftD614UkkxBreks6rnrNA4Zf/HGlr48r2L9lPXm8Oftj+Ab4SbFm1IWLnOAROjQ4P8A38FAHn3j3U21r4reJtYZixvNWurjPrvmZv61z3enzSGa6lmY5LsWJ+pzUdAC5opKWgAzSUUuKAErc8I2P9oeM7GFhlEk81/ovzf0rDrvPhlabtRvr8j/AFUQiU+7HJ/Rf1oQHody/wApOaol8VNdNVJ35qhExkAGSaSJ7m4k2WduZR3kJwg/Hv8AhVazjOqeI7fS0yyHLy4PUAZx/KvZfDXgme+jGy3OAMAKv8qGwseZJpGrMMmeNfZI8/zpJLHVoVJaKO4X0A2tX0JB8NLzyxus3UepQim3HwxuPLysOaSYz5yeRZFPl7ldeHibhlqtI424PX0r2nXPhS8wLTWciOPuyx/Kw/GuIvPhtrkMhEd2kidhPDz+YqriPOrj5mOOTVKSMjlyFz26k16IPh5qzNia5VV9IYsH8zWjZ/DwW53Jbsz93fk0mwPLI9MuJ+Ut2A9ZDj9Ke2iXAGdq/ka9li8FTqM+QT+FNn8LPGuGhI/ClqM8RktJoGw6ED+92phXnB4NelaxoHlRthOvUVwt9ZG2fgfKent7UAZ6jmp1XcNp7jH51EvJqwnBBpIDzdlKSMh6qSKTNW9Vi8nXLuMdBK2PxOaqYoAQUuaKSgApelGKSgAroPAupNovxQ8N6wjbWstUtrkH02Sq39K5+nwyGK4jlU4KMGH4GgB08Rgu5YGHzI5Q/gcVFXR/EDTDo3xa8UaQylTZ6tdW+PTZMy/0rnKAFo60lLzQAcUUlFACivVvh/bfZ/BpnPBuJ2f8BhR/I15RXt+k2/8AZ/hmxtCMGOBdw9yMn9SaaAdcv8xrOuZxDbvJnkDj3ParEz7nrG1WX5lhB6cn60wNv4Yqtz8ZfD9tM3y3V4tuxP8At5X+tfpf4Q8BWGk2sdukCAgYZsck1+Wfh6+fS/F2lakjbWt7yGUH02uDX7FaLtuLO3uUxiWNZB+Iz/WpAbb+H7NFH7kflRc+D9KvFxJaqrH+JRg10MaYFSbSaAPMdU+G5BZrdEnT0xhvyrjdR+G4kc79OcH/AK5mvoAJ7U4oCMGgD5nPwraR/wB1psh/4ARVy3+D9wxG61ij9mPP6V9FeSnoKYYVB4UZ+lAHgb/CKSNPuwfTBFcl4j+GzWkTGS1x/tDkfnX1DNb57Vgazp0c1m5ZAeKAPgvxf4dNnI4KYFeI+IrQhpkXqOR+HNfY/wAWNChiikmhTbjOQOlfJvi5RYxz3TYyTsQerGmB5+gG0GrMYyKqxDEa9x0q3FzxQgOM8UQ+V4id8cSIr/pj+lY2a6vxnD/x53IHZoyfpyP5muTpAHWl6UlFAC55opKKACpIIzNcxxKMl2Cj8TUddB4F01tY+KPhvSFUsbzVLa3CjvvlVf60AeiftV6C3h39sjx9YmPYs2pG+TjGROizcf8Afw145X2J/wAFFvCZ0r9obQ/FccZEGt6SsbNjrNA5Vv8Axx4q+O6ADtRSUtABRRmkoAuaTa/bdcs7XGRLMqn6Z5/SvaLyUBTivMfAlt5/jGKQj5beN5T9cYH6mvQbqTc5A6U0BErbpCTWDeSeZdu3qa2ATk4PODWDJnzWz60nsBG7FV3DqOa/X34Y6qNU+FvhvUQ27z9NgfPr8gFfkC3IxX6dfs368NQ/Zq8Gzb8lLQ27HPeNyuP0pID6DiYEdasVkWtyCoOavrKCKYE+R60ZFUrzUtP06HztQvra0j/v3Eqxj8ya5m/+K3w00x9l9488PQt6G9Qn9DQB2eaMd64O2+MnwsvJhDbfELw7I54C/bUH8zXVW2q2d9arc2F3BdQt0lgkDqfxHFAF2VuKx9TYCzfPpVyS44rndfvRFp8jZ7GgDwT4qzK1tJGOSxwBXxP8U70f8JSmkRkYtV3SY/vt/gMfnX154+1SGS+knncLBao88rHoAoz/AEr4T1XUZdX1691SYkvczNKc9sngfligBsAzan/ZbNWIjziq9mcxTD2BqSNsPQBT8Vweb4ZMveKVW/A8f1FcH2r03VIftPhy9iAyTEWH1HP9K8xoYC9aOlFFABRSUUALXsH7K2gt4j/bF8AWAj3rFqa3rjGQFgVpuf8Av3Xj1fYf/BOrwo2rftE614qkjzBomkMitjpLO4Rf/HFloA+hf+ChHgdvEX7NFp4rtoS9x4b1FJnYDJFvN+6f/wAfMJ/Cvy4r93fHPhSw8d/DTXfBupgfZdXsZbN2Izs3qQGHupwR7ivwz8QaHqHhnxZqfhzV4DDf6bdSWdxGf4ZI2KsPzBoAzsUUZoFABijpRSUAd58O7cC11O8/iGyMfqT/ACFdI7ZzmuK8D6tHZarLYTuEiuwArHoHHT88kflXZTfJIy4wQaAGjhwayL6LyrtvQ8itYEEGq15D58OR99aYGRX23+yJ4rWb4NXWhNJ+90nUmbb6RygMD/30Gr4kPB5r1/8AZy8aL4W+LI025l8uz1qL7GxJwBJnMZP45H41IH6XafqIeJTu6ivNf2h/jjP8Ifh1bSaLHBP4h1WRobFZxuSFVGXmZe+3KgDuSPStDw/rYeDypHw6cHPtXx9+1z4jk1f472enlyYNP0yNI17AuzMx/l+VVFXYmeZavrfiXx3rE2t+LPEF/qt1I2We5lLAeyr0UewAFU30yCKP5I1+uKoWWotbgoBlTzVqbUjKuMYFbkFKeCPkeWp+oroPAHxH8XfDHxXBrfhfVZ4RGwM1k8jG3uV7pImcEH16jqK5ye4BB5rOmn4NJgfq/wCAviJpHxE+HGmeLdIbZDeRZeBjloJRw8Z9wwI9xg96y/Gmtpb6bLlwMD1r5h/ZC8UXFn4J8R6XLITbJerNECeFLIA2PrgV33j7xT9pBtY5Mljzg9qwZoeQ/GzxA9n8NL1o5MS6pOtovrs+836DH418vnpxXqHxq8Qi/wDENjoUMm6KwiLyY/56Pz+gA/OvLM5b2oAvWnEEp9qi8zEtSg+Vp/PBc5/CqJbLZoA3rRllgKHkMNp/GvLpYzFcSRHqjFT+Br0TTJsXPlk9elcFqbBtbvCvQzPjH+8aAKpoAoozQAGkopaACv1F/wCCevgdvD37Nl94tuYSlx4k1F5I2IwTbwfuk/8AH/OP41+ZOhaNqHiPxRp3h/SYDPf6jcx2lvEP45JGCqPzIr9zPAfhKx8BfDDQPBmm4+zaRYxWasBjeUUBnPuxyx9zQB0Q6V+Yf/BQP4UN4V+Ndp8SNNttul+Jo9tyyjiO9iUBs+m9Nre5D1+nleZ/H34UWnxm+Aut+CpRGt9JH9p02d+kN1HkxnPYHlD/ALLtSA/E4CirOo6fe6RrF3pWp2slre2kz29xBKMNFIjFWUj1BBFVqYCYpaKSgAHWus0XxR8q2uquTjhLg8/g3+NcpRmgD1VXDAMrAqRkEHOaU8jI6157peuXemHYD5sGeYmPT6HtXY2Or2t/Fvt3yQPmQ8Mv4UAF3Bhi6jr1FVIpJYLhJ4XZJI2DoynBUg5BH41rth0PrWZNHgkqPqKAPsz4b/FaPxF4Ys9XkkAvFAgv4h2kA5bHo3X8TXl/7SelSXXiGw8aWamW1mhFtO687GBypPpnJH5V5B4J8WTeE/EYuTvezmAjuI17jsw9x/jXvp1O313w2RbyQ3+nXKYK/eRx9OxoWgHzat0U65FKb3Peuz1zwLJa3DvpysYs5ET9V+hrlp9LuYJNktncK3tGT/Kr5ibFB7pmOFBNNSOeeVUCsWY4CqMkn0FbVj4d1a+lCxWjQoeskox+lei+GPCthosi3ckZu7zs79F+lDkNI774Z2v/AAgvw3WGYhLy7YzzAdQT0H4DFU/E/imPTNKudavnyEGI0zy7HooqhrPiCx0bTze6zdbF/giHLyH0UV4h4q8WX3ifU/On/c2seRBbKeEHqfVj61AzK1G+uNS1S4v7p9887mRz7mmW8QZt8nCDr71XX5myx4qV5vlCjoOgoAfdT+Y2BwOw9KrCjk5J6DqTWdd6zBADHbATSf3j90f40Aac96mnW5u2YbwCI07s3+FcYxZnLMcknJNSTTzXM3mzSF29+3sKizQAGiijNACUUVZsLG81TVLbTdOtpLm8upVgggiGWkkYhVUDuSSBQB9a/wDBP/4UN4s+ONz8RdStt2l+F4/3DMPlkvJAQgHrsTe3sSlfqBXmH7Pvwntvgz8A9F8GKsbagE+1anMn/LW6kwZDnuF4QH+6gr0+gAooopAfnL+358BX0bxInxr8NWf/ABL9RdYNbjjXiG46JPx0VwApP94Du9fDlfvT4j8O6P4t8Jaj4Z8QWMd9peowNbXNvIOHRhg/Q9weoIBFfjV+0B8E9b+Bfxfu/DF+JbjSpybjSdRZcC6tyeMnpvX7rD156EUwPKqXFHFB9qAEoxS0ZoASpIpZYZllhdkdejKcEVHS5oA6fT/E+7EWoDaegmUcH6j/AArcLxzxh42VgRkMpyDXndWrS+ubJ91vKVHdTyD+FAHXypjNanhzxXrXha+M+l3W1GOZIJBujf6r6+45rnLTXLS6AS4/cS/7X3T+Pb8atugPQ0AezWHxi8PX8Yj17Q5raQjDSWx3offB5FaH/CZ/DmVdw1GRP9l4WyK8FIIpQ3HNAHuE/j3wFapmK5urgj+GKAj9TXOal8XSqtFoWjrCTwJ7ptxHuFHH615cznsKQZ70AXtS1W+1a/a81C6kuJm/ic9PYDsKqA+tNA9KqXOp2tvld3mP/dT+poAv5J+71qjc6pbW2VB86T+6p4H1NZFzqVzcgqW2R/3E4z9fWqeaALV1qFzd/LI+1P7i8D/69VcUUE+lABSd6XFGaAEoopaAEr7f/YD+Az674qf40eJbM/2bpbtBoscq8T3PR5hnqsYOAf759Ur5y+AfwV1345/F208K6aJLfTYiLjVdRC5W0tweT6b2+6o7n2BI/Zbwz4b0Xwf4P03wv4dsY7LS9OgW2trdOiIo7+pPUk8kkk9aANaiiigAooooAK8z+OfwX8OfHH4VXPhPXAtvdpmfTdSCZeynxww9VPRl7j3AI9MooA/Cj4g+APFHwx+IWoeDPF+ntZanZPgjqkqH7skbfxIw5B/kQRXM1+zH7Q37PHhf49+A/sN95en+IrJGOl6yqZaFjz5cmOWiY9R26jnr+R3xA+H3iz4YeO7zwh4z0qTT9TtTyDykyfwyRt0dDjgj6cEEUAcxSUvWigBKKWigBOlFLQBQAVatdQubT5Y3yn9xuR/9aqvFFAHQ22rwT4WQ+Ux7MeD+NXWbAHbPT3rkTU0N3cwrtimZV/u9R+RoA6Xd75qrPqVtbgjcJH/uof5msWW8uZl2yTMV9BwP0qCgC3c6jc3IKltiH+BeKqUtJ0oAKSlxQaACiijgUAHako70vSgBK6bwB4C8T/Ez4g6f4N8Iac97qd8+1VHCRKPvSSN/Cijkn+uBR4C8AeK/ib47s/CHgzSZdR1O6bhV4SJP4pJG6Ig6lj/MgV+uP7O/7O3hj4B+Bfslp5eo+JL1FOqawUw0p6+XHnlYlPQdSeTzgAA2vgV8FfDnwM+FVv4V0ULcXsmJ9T1Irh7yfHLH0QdFXsPckn02iigAooooABRQOlFABRRRQAV5n8aPgZ4G+OXgptD8WWfl3cIY2GrW6gXFk57qe6njKHg+xwR6ZRQB+K3xs/Z/8f8AwL8UGw8T2JuNKmcix1u1Um2uh6Z/gfHVG59MjmvKq/erxF4c0Hxb4buvD/ibSLTVdLu02T2l3GHRx9D0I6gjkHkV+fXx5/YC1jR5LnxL8FJJNV0/mR/D1zJ/pMI6kQyHiUf7LYb3Y0AfDdJVrUdO1DSdVn0zVbG5sb23cxzW1zEY5I2HVWVsEH2NVsUAJS5ooxQAlLmikoAKWjFFACUvajHNFABmkpcUUAGaSlxRigAzSUVZ0/T77VdUg03TLK4vby4cRw21tGZJJWPRVUZJPsKAK9epfBT4A+P/AI5+Khp/haxNvpkLgX2tXKkW1qD2z/G+OiDk98DkfR/wG/YC1nWpLbxL8apJdI07iRPD9tJ/pUw6gTOOIh/sjLe6mv0H8OeGvD/hDwza+HvDGkWmk6XapshtLSMIiD6DqT1JPJPJoA4f4K/ArwN8DPBY0XwraGW9nCm/1a4UG4vHHdj/AAqOcIOB7nJPptFFABRRRQAUUUUAA6UUUUAFFFFABRRRQAUUUUAeafFb4B/C74y6cYvGvhuGW+VNsOrWv7m8h9MSgcgf3W3L7V8H/Fb/AIJ+fEfws8+pfDfUIPGGmLlhaORb3yD02k7JPqpBP92v07ooA/BTXfDuveF9al0jxJot/pF/EcPa30DQyL/wFgD+NZua/d7xV4J8H+OdIOmeMfDOla5aEYEV/bJLt91JGVPuMGvmrxz/AME+fg14jeW58KXus+EblySI7eX7Vbg/9c5fm/AOKAPy1pa+xPFf/BOn4saUzyeFPEvh3xDCPupIz2czf8BYMn/j9ePa9+yj+0N4ddxe/C3WrhV/j04JeA+/7lmoA8coroNT8BeONFdk1jwb4g09l6i606aLH/fSisKSCaJissMiEdmUigBmaBT44J5m2xQySH0RSa3tM8B+ONadU0fwb4g1At0Frp80uf8AvlTQBz2aK9i0H9lP9oXxE6Cx+FmtwK38eoKlmB7/AL5lr2Lwp/wTp+LOqsknirxJ4d8PQn7yRu95Mv8AwFQqf+P0AfHea0dC8Pa94n1qLSPDmi3+rX8pwlrYwNNI30VQTX6b+Bv+CfPwa8OPFc+K73WfF1ypBMdxL9ktyf8ArnF834FzX0t4V8EeD/A2kjTPB3hjStDtQMGOwtki3+7EDLH3OTQB+cXwp/4J+fEnxS8Go/Ee/g8H6W2GNqpFxfOPTaDsj+rMSP7tfd/wp+APwt+DVgI/BfhuGO/ZNsurXf768m9cyEfKD/dXavtXplLSAKKKKYBRRRQAUUUUAFFFFAH/2Q=="></div>
+  <div style="text-align:center"><div class="num bal">0.00</div><div class="m" style="margin-top:10px;font:600 17px var(--hd)">&#9679; REDO</div></div>
+  <div class="card" id="abn" style="margin-top:22px;border-color:#fff"><b style="font:600 17px var(--hd)">Verify to start collecting</b><div class="m" style="margin:6px 0 12px">Connect your TON wallet and pay the one-time 0.5 TON verification fee. Mining keeps counting up to 8 hours, but you cannot collect any REDO before verification.</div><button class="p f" data-go="wallet">Verify account</button></div>
+  <div class="card" style="margin-top:12px">
+    <div class="row"><div><div class="m" style="font-size:15px">REDO growing</div><div class="num" style="font-size:28px;margin-top:6px" id="pend">+0.0000</div></div><span class="pill" id="rate">0 / day</span></div>
+    <div class="bar"><i id="fill" style="width:0"></i></div>
+    <div class="row m"><span id="pct">0%</span><span id="full">Buy a miner to start</span></div>
+    <button class="p f" id="collect" style="margin-top:14px"><svg><use href="#i-shop"/></svg><span class="cl">Collect</span></button>
+  </div>
+  <div class="card">
+    <div class="row"><div><div class="m" style="font-size:15px">You hold</div><div class="num" style="font-size:28px;margin-top:6px"><span class="bal">0.00</span> <span class="m" style="font-size:15px">REDO</span></div></div><span class="pill">Lv <span class="lv">1</span> / 1000</span></div>
+    <div class="bar"><i id="lfill" style="width:0"></i></div>
+    <div class="row m"><span id="more">100 more for level 2</span><span>Newbie</span></div>
+    <div class="row" style="margin-top:14px"><button class="p" style="flex:1" data-go="shop"><svg><use href="#i-shop"/></svg>Buy miner</button><button style="flex:1" data-go="wallet">Wallet</button></div>
+  </div>
+  <h2>Earn more</h2>
+  <div class="card row" data-go="tasks" style="cursor:pointer"><div class="row" style="justify-content:flex-start"><div class="ic"><svg><use href="#i-task"/></svg></div><div><b style="font:600 17px var(--hd)">Quests</b><div class="m">Daily check-in, Lucky Spin, channels and promotion tasks</div></div></div><svg><use href="#i-go"/></svg></div>
+  <div class="card"><div class="row"><div><div class="m">Invite friends</div><b style="font:600 17px var(--hd)">5% of their REDO, forever</b></div><button data-go="profile" style="padding:12px 16px">Friends</button></div>
+    <div class="lnk"><span class="rl"></span><button class="p" data-copy style="padding:12px 18px">Copy</button></div>
+    <button class="f" data-share><svg><use href="#i-snd"/></svg>Share invite</button></div>
+</section>
+
+<section class="tab" id="shop">
+  <h1>Shop</h1><p class="sub">Every account mines 24 REDO per day for free. Buy a miner with TON to add more on top.</p>
+  <div class="card w"><div class="row"><div><div class="m" style="font-size:14px">Ready to collect</div><div class="num" style="font-size:32px;margin:4px 0" id="spend">0.00</div><div class="m" id="sstat">No miners working yet</div></div><button class="k" id="scollect"><span class="cl">Collect</span></button></div></div>
+  <div class="row" style="margin:24px 0 12px"><h2 style="margin:0">Miners</h2><span class="m"><svg style="width:18px;height:18px;vertical-align:-3px"><use href="#i-ton"/></svg> TON</span></div>
+  <div id="miners"></div>
+  <h2>My miners</h2><div id="mine"><div class="note">You do not own any miners yet.</div></div>
+</section>
+
+<section class="tab" id="tasks">
+  <h1>Tasks</h1><p class="sub">Check-in, Lucky Spin and Telegram tasks work once a day (<span class="rs"></span>). Promotion tasks have no daily limit.</p>
+  <div class="card"><div class="row"><b style="font:600 18px var(--hd)">Daily check-in</b><span class="tag" id="cstat">Day 1 of 30</span></div>
+    <div class="cal" id="cal"></div><button class="p f" id="checkin">Check in today</button></div>
+  <div class="card" style="text-align:center"><b style="font:600 18px var(--hd)">Lucky Spin</b>
+    <div class="wheel"><svg class="w" id="wsv" viewBox="0 0 200 200" role="img" aria-label="Lucky Spin wheel"></svg><div class="ptr"></div><img class="hub" id="hub" alt=""></div><div class="m" id="spinres" style="min-height:20px;margin-bottom:8px"></div><button class="p" id="spin">Spin now</button>
+    <p class="m" style="margin:10px 0 0;font-size:13px">Results: 1, 2, 2.5, 4, 5 REDO or better luck next time. One spin per day.</p></div>
+  <h2>Telegram channels</h2><div id="tg"></div>
+  <h2>Promote and earn</h2>
+  <div class="card"><b style="font:600 17px var(--hd)">Promote REDO in any group</b>
+    <div class="m" style="margin:6px 0 12px">Share the app in any Telegram group, then submit the link of your post. After admin approval you get <span class="pr35">35</span> REDO.</div>
+    <button class="f" id="pcopy" style="margin-bottom:10px">Copy promo message</button>
+    <input id="plink" placeholder="Link of your post (https://t.me/...)" style="width:100%;background:#000;color:#fff;border:1px solid var(--ln);border-radius:16px;padding:13px 16px;font:inherit;margin-bottom:10px">
+    <button class="p f" id="psend">Submit for approval</button></div>
+  <div id="pposts"></div>
+  <div class="card" style="border-style:dashed"><div class="row" style="justify-content:flex-start;align-items:flex-start"><div class="ic"><svg><use href="#i-ton"/></svg></div><div><b style="font:600 17px var(--hd)">Promote your channel here</b><div class="m" style="margin-top:4px">Want to promote your own channel? You can list it in Tasks for 24 hours for 5 TON.</div></div></div></div>
+</section>
+
+<section class="tab" id="wallet">
+  <h1>Wallet</h1>
+  <div class="card w"><div class="m" style="font-size:14px">You hold (decides your level)</div>
+    <div class="row"><div class="num bal" style="margin:8px 0">0.00</div><span class="pill" style="background:#000;color:#fff">Lv <span class="lv">1</span></span></div>
+    <div class="g3" style="grid-template-columns:1fr 1fr;margin-top:10px"><div class="st" style="background:#f0eee8;border-color:#e4e1d9;color:#000"><div class="m">IN APP</div><b class="bal">0.00</b></div><div class="st" style="background:#f0eee8;border-color:#e4e1d9;color:#000"><div class="m">IN WALLET</div><b>0.00</b></div></div></div>
+  <h2>TON wallet</h2>
+  <div class="card row"><div class="row" style="justify-content:flex-start"><div class="ic"><svg><use href="#i-wal"/></svg></div><div><b style="font:600 17px var(--hd)" id="wstat">Not connected</b><div class="m" id="waddr">Connect to withdraw</div></div></div>
+    <div class="row" style="gap:8px"><button class="ib" id="wcp" aria-label="Copy"><svg><use href="#i-cp"/></svg></button><button class="ib" id="wconn" aria-label="Connect or disconnect"><svg><use href="#i-out"/></svg></button></div></div>
+  <div class="card" id="actcard"><div class="row" style="justify-content:flex-start;align-items:flex-start"><div class="ic"><svg><use href="#i-shd"/></svg></div><div><b style="font:600 17px var(--hd)">Verify your account</b><div class="m">Required before you can collect any REDO.</div></div></div>
+<div style="margin:14px 0"><div class="row" style="justify-content:flex-start;margin-bottom:12px"><span id="as1"><svg><use href="#i-chk"/></svg></span><div><b>Connect TON wallet</b><div class="m" id="as1t">Not connected yet</div></div></div>
+<div class="row" style="justify-content:flex-start;align-items:flex-start"><span id="as2"><svg><use href="#i-chk"/></svg></span><div><b>One-time 0.5 TON fee</b><div class="m">Sent from your connected wallet with your order comment. Verified automatically.</div></div></div></div>
+<button class="p f" id="apay"><svg style="width:20px;height:20px"><use href="#i-ton"/></svg><span id="apt">Connect and verify for 0.5 TON</span></button></div>
+<div class="card row" id="actok" style="display:none"><div class="row" style="justify-content:flex-start"><div class="ic"><svg><use href="#i-chk"/></svg></div><div><b style="font:600 17px var(--hd)">Account verified</b><div class="m">You can collect REDO.</div></div></div></div>
+<div class="card"><div class="row" style="justify-content:flex-start;align-items:flex-start"><div class="ic"><svg><use href="#i-shd"/></svg></div><div><b style="font:600 17px var(--hd)">Withdraw</b><div class="m">Every request is checked and approved by an admin.</div></div></div>
+    <ul class="m" style="padding-left:20px;margin:14px 0">
+      <li>Minimum withdrawal: 1,000 REDO</li><li>25% of your balance stays on hold</li><li>Fee: 50 REDO</li><li>At least 1 miner purchased</li><li>TON wallet connected</li></ul>
+    <div class="note" id="wdinfo" style="margin-bottom:12px;line-height:1.7"></div><button class="p f" id="wd">Request withdrawal</button>
+    <div id="pending" class="note" style="margin-top:12px;display:none"></div></div>
+  <h2>Recent withdrawals</h2><div id="paid"><div class="note">No approved withdrawals yet. Real payouts will appear here with masked names.</div></div>
+</section>
+
+<section class="tab" id="profile">
+  <div class="row"><h1 style="margin:18px 0 8px">Profile</h1><button class="ib" aria-label="Settings"><svg><use href="#i-gear"/></svg></button></div>
+  <div class="card row" style="justify-content:flex-start;gap:16px"><div class="av avt" style="width:68px;height:68px;font-size:30px">S</div>
+    <div><b style="font:600 22px var(--hd)" class="unm">Telegram User</b><div class="m" id="uhandle">@username</div><div style="margin-top:8px;display:flex;gap:8px"><span class="pill">Lv <span class="lv">1</span></span><span class="pill">Newbie</span></div></div></div>
+  <div class="g4"><div class="st"><div class="up">Earned</div><b id="pearn">0.00</b></div><div class="st"><div class="up">Peak</div><b>Lv <span class="lv">1</span></b></div><div class="st"><div class="up">Friends</div><b id="pfr">0</b></div><div class="st"><div class="up">Days</div><b id="pdays">1</b></div></div>
+  <h2>Invite friends</h2>
+  <div class="card">
+    <div class="row" style="justify-content:flex-start;margin-bottom:14px"><div class="ic" style="width:48px;height:48px"><svg><use href="#i-pct"/></svg></div><div><b style="font:600 17px var(--hd)">5%</b><div class="m">of all REDO your friends earn, forever</div></div></div>
+    <div class="lnk" style="margin-top:0"><span class="rl"></span><button class="p" data-copy style="padding:12px 18px">Copy</button></div>
+    <button class="f" data-share><svg><use href="#i-snd"/></svg>Share invite</button>
+    <p class="m" style="margin:14px 0 0">Your friend joins through your link. You get 5% on top of what they earn, and their own reward stays the same.</p></div>
+  <div class="g3" style="grid-template-columns:1fr 1fr"><div class="card" style="margin:0"><div class="m">Friend bonus</div><div class="num" id="rpend" style="font-size:28px;margin:6px 0">0.00</div><div class="m" id="rclaimed" style="font-size:13px">0.00 claimed</div><button class="f" id="rclaim" disabled style="margin-top:12px">Claim</button></div>
+    <div class="card" style="margin:0"><div class="m">Friends joined</div><div class="num" id="rfr" style="font-size:28px;margin:6px 0">0</div><div class="m" style="font-size:13px">through your link</div></div></div>
+  <h2 id="rfh">My friends (0)</h2><div class="note" id="rfn">No friends yet. Share your link to invite someone.</div>
+</section>
+</main>
+
+<div id="sheet" role="dialog" aria-label="Confirm payment" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:8;align-items:flex-end;justify-content:center"><div class="card" style="width:min(448px,100% - 24px);margin:0 12px calc(24px + env(safe-area-inset-bottom,0px));border-color:#fff;text-align:center"><svg style="width:48px;height:48px"><use href="#i-ton"/></svg><div class="m" style="margin-top:8px">Verification fee</div><div class="num" style="font-size:40px;margin:4px 0 12px">0.5 TON</div><div class="m" style="text-align:left;margin-bottom:16px">Wallet connected. Approve this one-time payment in your wallet. It is sent with your order comment and verified automatically.</div><button class="p f" id="pok">Pay 0.5 TON</button><button class="f" id="pcancel" style="margin-top:8px">Cancel</button></div></div>
+<nav aria-label="Main">
+  <button data-go="home" class="on"><svg><use href="#i-home"/></svg>Home</button>
+  <button data-go="shop"><svg><use href="#i-shop"/></svg>Shop</button>
+  <button data-go="tasks"><svg><use href="#i-task"/></svg>Tasks</button>
+  <button data-go="wallet"><svg><use href="#i-wal"/></svg>Wallet</button>
+  <button data-go="profile"><svg><use href="#i-usr"/></svg>Profile</button>
+</nav>
+
+<div id="fatal" style="display:none;position:fixed;inset:0;background:#000;z-index:20;padding:24px;text-align:center;place-items:center;font-size:16px"></div>
+<script>
+// REDO Mining - LIVE frontend (talks to the Supabase backend). Set the 3 values below.
+const CFG={API:"https://YOUR-PROJECT.supabase.co/functions/v1/api",BOT:"YourBot",APP:"app"};
+// While API still says YOUR-PROJECT the app runs in DEMO mode (fake data inside this page, nothing is real).
+const DEMO=CFG.API.includes('YOUR-PROJECT');
+
+const tg=window.Telegram&&Telegram.WebApp;
+if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#000000');tg.setBackgroundColor('#000000')}catch(e){}}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const f=n=>(+n).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const short=a=>a&&a.length>12?a.slice(0,4)+'\u2026'+a.slice(-4):(a||'');
+const ROMAN=['I','II','III','IV','V','VI'],LOGO=$('.hero img').src;
+let ST=null,T0=0,tc=null,rot=0,spinning=false,busy=false,sheetFn=null,DK=new Date().toISOString().slice(0,10);
+
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function go(id){$$('.tab').forEach(t=>t.classList.toggle('on',t.id===id));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));scrollTo(0,0);if(id==='wallet')loadPayouts()}
+function fatal(m){const e=$('#fatal');e.style.display='grid';e.textContent=m}
+
+// ---------- API ----------
+async function api(action,body={}){
+  if(DEMO)return mockApi(action,body);
+  const r=await fetch(CFG.API,{method:'POST',headers:{'content-type':'application/json','x-telegram-init-data':tg?tg.initData:''},body:JSON.stringify({action,...body})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||'SERVER_ERROR');
+  return j}
+const ERR={NOT_VERIFIED:'Verify your account first',NOTHING_TO_COLLECT:'Nothing to collect yet',ALREADY_DONE:'Already done today',NOT_JOINED:'Join the channel first, then verify',BELOW_MIN:'Below the minimum withdrawal',NEED_MINER:'Buy at least 1 miner first',NO_WALLET:'Connect your TON wallet first',EXCEEDS_AVAILABLE:'Amount is above your available balance',PENDING_EXISTS:'You already have a pending withdrawal',BAD_AUTH:'Please open this app from Telegram',NOT_CONFIGURED:'Backend is not configured yet',TASK_UNAVAILABLE:'This task is not available',BAD_WALLET:'Invalid wallet address',ALREADY_VERIFIED:'Already verified',INVALID_LINK:'Enter a valid link of your post',DUPLICATE_LINK:'This link was already submitted',TOO_MANY_PENDING:'Too many posts waiting. Wait for approval first',CANNOT_AUTO_VERIFY:'This task cannot be verified automatically'};
+function fail(e){const m=e&&e.message;if(m==='NOT_VERIFIED')go('wallet');toast(ERR[m]||'Something went wrong. Please try again')}
+async function act(action,body={},ok){try{const j=await api(action,body);if(j.state){ST=j.state;T0=Date.now()}render();if(ok)toast(typeof ok==='function'?ok(j.result):ok);return j}catch(e){fail(e)}}
+async function refresh(){const j=await api('state');ST=j.state;T0=Date.now();render()}
+async function loadPayouts(){try{const {payouts}=await api('payouts');
+  $('#paid').innerHTML=payouts.length?payouts.map(p=>`<div class="card paid"><div class="ic"><svg><use href="#i-chk"/></svg></div><div style="flex:1"><b style="display:block">${esc(p.name)} got paid</b><div class="m">${esc(p.date)}</div></div><b class="ok" style="flex:none">${f(p.amount)}</b></div>`).join(''):'<div class="note">No approved withdrawals yet. Real payouts will appear here with masked names.</div>'}catch(e){}}
+
+// ---------- helpers ----------
+const LINK=()=>'https://t.me/'+CFG.BOT+'/'+CFG.APP+'?startapp=ref_'+(ST?ST.user.id:'');
+const T=id=>ST.tasks.find(t=>t.id==id);
+function openLink(u){try{tg&&tg.openTelegramLink&&/^https:\/\/t\.me\//.test(u)?tg.openTelegramLink(u):window.open(u,'_blank')}catch(e){}}
+function copyText(t){try{navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast('Copy not available here'))}catch(e){toast('Copy not available here')}}
+// minimal BOC for a TON text comment (op 0 + utf8 text), base64
+function commentBoc(text){const t=new TextEncoder().encode(text),n=t.length+4;
+  return btoa(String.fromCharCode(0xb5,0xee,0x9c,0x72,1,1,1,1,0,n+2,0,0,n*2,0,0,0,0,...t))}
+
+// ---------- render ----------
+function render(){
+  if(!ST)return;const u=ST.user,R=ST.rules,m=ST.mining,w=(tc&&tc.wallet)?tc.wallet.account.address:u.wallet,name=u.first_name||u.username||'User';
+  $$('.unm').forEach(e=>e.textContent=name);$('#uhandle').textContent=u.username?'@'+u.username:'';
+  $$('.avt').forEach(e=>{if(u.photo_url){e.style.backgroundImage='url("'+u.photo_url+'")';e.textContent=''}else{e.style.backgroundImage='';e.textContent=name[0]}});
+  $$('.bal').forEach(e=>e.textContent=f(u.balance));$$('.lv').forEach(e=>e.textContent=u.level);
+  $('#lfill').style.width=(u.balance%100)+'%';$('#more').textContent=f(100-u.balance%100)+' more for level '+(u.level+1);
+  $('#pearn').textContent=f(u.earned);$('#rate').textContent=m.rate_per_day+' / day';
+  $('#wpill').textContent=w?short(w):'Connect';$('#wstat').textContent=w?'Connected':'Not connected';$('#waddr').textContent=w?short(w):'Connect to withdraw';
+  // verification
+  const v=u.verified;
+  $('#abn').style.display=v?'none':'block';$('#actcard').style.display=v?'none':'block';$('#actok').style.display=v?'flex':'none';
+  $('#as1').style.opacity=(w||v)?1:.35;$('#as2').style.opacity=v?1:.35;$('#as1t').textContent=w?'Connected':'Connects first when you tap verify';
+  if(!busy)$('#apt').textContent=(w?'Verify for ':'Connect and verify for ')+R.verify_fee_ton+' TON';
+  // shop
+  $('#miners').innerHTML=ST.miners.map((p,i)=>`<div class="card"><div class="row"><div class="row" style="justify-content:flex-start;align-items:flex-start"><div><div class="ic"><img src="${LOGO}" alt=""></div><div style="text-align:center"><span class="rn">${ROMAN[i]||i+1}</span></div></div><div><b style="font:600 21px var(--hd)">${esc(p.name)}</b>${i===3?' <span class="tag">HOT</span>':''}<div class="m">${p.days} days of work</div></div></div><div style="text-align:right"><b style="font:700 28px var(--hd)"><svg style="width:26px;height:26px;vertical-align:-3px"><use href="#i-ton"/></svg> ${p.price_ton}</b><div class="m">TON</div></div></div><div class="g3" style="margin:16px 0"><div class="st"><div class="up">Per day</div><b>${p.daily}</b></div><div class="st"><div class="up">Days</div><b>${p.days}</b></div><div class="st"><div class="up">Total</div><b>${(p.daily*p.days).toLocaleString()}</b></div></div><button class="p f" data-buy="${i}">Buy for ${p.price_ton} TON</button></div>`).join('');
+  $('#mine').innerHTML=ST.my_miners.length?ST.my_miners.map(x=>`<div class="card row"><div class="row" style="justify-content:flex-start"><div class="ic"><img src="${LOGO}" alt=""></div><div><b style="font:600 17px var(--hd)">${esc(x.miner)}</b><div class="m">${x.daily} REDO / day \u00b7 ${Math.max(0,Math.ceil((new Date(x.expires_at)-Date.now())/864e5))} days left</div></div></div><span class="tag">Active</span></div>`).join(''):'<div class="note">You do not own any miners yet.</div>';
+  $('#sstat').textContent=ST.my_miners.length?'Free mining + '+ST.my_miners.length+' miner(s) working':'Free mining only';
+  // check-in and spin
+  const ci=ST.checkin,cd=(ci.day>=30&&!ci.done_today)?0:ci.day;
+  $('#cal').innerHTML=Array.from({length:30},(_,i)=>{const d=i+1,r=d%7?1:7;return `<div class="day ${r===7?'s':''} ${d<=cd?'d':''} ${d===cd+1&&!ci.done_today?'n':''}"><b>${d}</b>+${r}</div>`}).join('');
+  $('#cstat').textContent='Day '+Math.min(cd+(ci.done_today?0:1),30)+' of 30';
+  $('#checkin').disabled=ci.done_today;$('#checkin').textContent=ci.done_today?'Checked in. Come back tomorrow':'Check in today';
+  $('#spin').disabled=ST.spin_done_today||spinning;$('#spin').textContent=ST.spin_done_today?'Spun today. Come back tomorrow':'Spin now';
+  // tasks
+  const rw=t=>t.reward_min===t.reward_max?t.reward_min:t.reward_min+'\u2013'+t.reward_max,ok='<span class="ok"><svg><use href="#i-chk"/></svg></span>';
+  const card=(t,sub,btn)=>`<div class="card row"><div class="row" style="justify-content:flex-start"><div class="ic"><svg><use href="#i-snd"/></svg></div><div><b style="font:600 17px var(--hd)">${esc(t.title)}</b><div class="m">${sub} \u00b7 +${rw(t)} REDO</div></div></div>${btn}</div>`;
+  const tgs=ST.tasks.filter(t=>t.kind==='telegram');
+  $('#tg').innerHTML=tgs.length?tgs.map(t=>card(t,'Join channel, once a day',t.done_today?ok:`<button class="p" data-tg="${t.id}" style="padding:12px 20px">Join</button>`)).join(''):'<div class="note">No tasks right now.</div>';
+  $$('.pr35').forEach(e=>e.textContent=R.promo_post_reward);
+  $('#pposts').innerHTML=(ST.promo_posts||[]).map(p=>`<div class="card row"><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.link)}</b><div class="m">${esc(String(p.created_at).slice(0,10))}${p.note?' \u00b7 '+esc(p.note):''}</div></div><span class="${p.status==='approved'?'ok':'tag'}" style="flex:none">${p.status==='approved'?'+'+p.reward+' REDO':p.status==='pending'?'Pending':'Rejected'}</span></div>`).join('');
+  // wallet / withdrawal
+  const av=Math.floor(u.balance*(100-R.hold_pct)/100);
+  $('#wdinfo').innerHTML='Available ('+(100-R.hold_pct)+'%): <b>'+f(av)+'</b> REDO<br>On hold ('+R.hold_pct+'%): '+f(u.balance-av)+' REDO<br>Fee: '+R.withdraw_fee+' REDO<br>You receive: <b>'+f(Math.max(0,av-R.withdraw_fee))+'</b> REDO';
+  const pw=ST.withdrawals.find(x=>x.status==='pending'),pe=$('#pending');pe.style.display=pw?'block':'none';
+  if(pw)pe.textContent='Request for '+f(pw.amount)+' REDO (you receive '+f(pw.net)+') is pending admin approval. If rejected, the full amount returns to your balance.';
+  // profile / referral
+  const rf=ST.referral;
+  $('#pfr').textContent=rf.friends;$('#rfr').textContent=rf.friends;$('#pdays').textContent=Math.max(1,Math.ceil((Date.now()-new Date(u.joined))/864e5));
+  $('#rpend').textContent=f(rf.pending);$('#rclaimed').textContent=f(rf.claimed)+' claimed';$('#rclaim').disabled=rf.pending<0.01;
+  $('#rfh').textContent='My friends ('+rf.friends+')';$('#rfn').textContent=rf.friends?rf.friends+' friend(s) joined with your link.':'No friends yet. Share your link to invite someone.';
+  $$('.rl').forEach(e=>e.textContent=LINK());
+  tick()}
+
+// live counter (display only; the server calculates the real amount on Collect)
+function tick(){if(!ST)return;const m=ST.mining,cap=m.cap_hours*3600e3,last=new Date(m.last_claim_at).getTime(),el=Date.now()-last,pc=Math.min(100,el/cap*100);
+  const p=m.pending+Math.max(0,Math.min(Date.now()-T0,Math.max(0,cap-(T0-last))))/864e5*m.rate_per_day,left=Math.max(0,cap-el);
+  $('#pend').textContent='+'+p.toFixed(5);$('#spend').textContent=f(p);$('#fill').style.width=pc+'%';$('#pct').textContent=Math.floor(pc)+'%';
+  $('#full').textContent=pc>=100?'Full, collect now':'Full in '+Math.floor(left/36e5)+'h '+Math.floor(left%36e5/6e4)+'m';
+  $$('.cl').forEach(e=>e.textContent=ST.user.verified?'Collect':'Verify to collect');
+  $('#collect').disabled=$('#scollect').disabled=ST.user.verified&&p<0.01}
+function roll(){const n=new Date(),k=n.toISOString().slice(0,10);if(k!==DK){DK=k;refresh().catch(()=>{})}
+  const x=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1)-n;$$('.rs').forEach(e=>e.textContent='resets in '+Math.floor(x/36e5)+'h '+Math.floor(x%36e5/6e4)+'m')}
+
+// ---------- TON wallet and payments ----------
+function initTon(){try{tc=DEMO?fakeTon():new TON_CONNECT_UI.TonConnectUI({manifestUrl:location.origin+'/tonconnect-manifest.json',actionsConfiguration:{twaReturnUrl:'https://t.me/'+CFG.BOT+'/'+CFG.APP}});
+  tc.onStatusChange(w=>{if(w&&ST&&ST.user.wallet!==w.account.address)act('wallet',{address:w.account.address});else render()})}catch(e){tc=null}}
+function ensureWallet(){return new Promise(res=>{
+  if(!tc){toast('Wallet module did not load. Refresh the app.');return res(false)}
+  if(tc.wallet)return res(true);
+  const un=tc.onStatusChange(w=>{if(w){un();um();res(true)}});
+  const um=tc.onModalStateChange(s=>{if(s.status==='closed'&&!tc.wallet){un();um();res(false)}});
+  tc.openModal().catch(()=>{})})}
+function showSheet(title,amount,desc,fn){$('#sheet .m').textContent=title;$('#sheet .num').textContent=amount+' TON';
+  $('#sheet div[style*="text-align:left"]').textContent=desc;$('#pok').textContent='Pay '+amount+' TON';sheetFn=fn;$('#sheet').style.display='flex'}
+$('#pcancel').onclick=()=>{$('#sheet').style.display='none'};
+$('#pok').onclick=async()=>{$('#sheet').style.display='none';const fn=sheetFn;if(fn)await fn()};
+async function pay(kind,extra={}){
+  try{
+    const o=await api('order_create',{kind,...extra});
+    await tc.sendTransaction({validUntil:Math.floor(Date.now()/1000)+600,messages:[{address:o.to,amount:o.amount_nano,payload:commentBoc(o.comment)}]});
+    toast('Payment sent. Confirming...');
+    for(let i=0;i<60;i++){await sleep(3000);const r=await api('order_check',{order_id:o.order_id});
+      if(r.status==='paid'){ST=r.state;T0=Date.now();render();toast(kind==='verify'?'Account verified':'Miner activated');return}}
+    toast('Not confirmed yet. It will be applied automatically once the payment is confirmed.')
+  }catch(e){if(e&&/^[A-Z_]+$/.test(e.message||''))fail(e);else toast('Payment cancelled')}}
+async function verifyFlow(){if(busy)return;busy=true;$('#apay').disabled=true;$('#apt').textContent='Connecting wallet...';
+  try{if(!await ensureWallet())return;
+    showSheet('Verification fee',ST.rules.verify_fee_ton,'Wallet connected. Approve this one-time payment in your wallet. It is sent with your order comment and verified automatically.',()=>pay('verify'))
+  }finally{busy=false;$('#apay').disabled=false;render()}}
+async function buy(i){const p=ST.miners[i];
+  if(!ST.user.verified){toast('Verify your account first');go('wallet');return}
+  if(!await ensureWallet())return;
+  showSheet('Buy '+p.name+' miner',p.price_ton,'Approve this payment in your wallet. Your miner starts as soon as the payment is confirmed on the TON network.',()=>pay('miner',{miner_id:p.id}))}
+async function spin(){if(ST.spin_done_today||spinning)return;spinning=true;
+  try{const j=await api('spin'),i=j.result.index;$('#spinres').textContent='Spinning...';$('#spin').disabled=true;
+    const jit=(Math.random()-.5)*36,need=(((360-(i*60+30+jit))%360)+360)%360,cur=((rot%360)+360)%360;rot+=1800+(((need-cur)%360)+360)%360;
+    $('#wsv').style.transform='rotate('+rot+'deg)';await sleep(4000);
+    ST=j.state;T0=Date.now();const r=j.result.reward;$('#spinres').textContent=r?'You won '+r+' REDO':'Better luck next time';toast(r?'+'+r+' REDO':'Better luck next time')
+  }catch(e){fail(e)}spinning=false;render()}
+
+// ---------- spin wheel drawing (order must match config.spin on the server) ----------
+const RES=[1,0,5,2.5,2,4];
+function wheel(){const P=a=>[100+96*Math.sin(a*Math.PI/180),100-96*Math.cos(a*Math.PI/180)];$('#hub').src=LOGO;
+  $('#wsv').innerHTML=RES.map((r,i)=>{const a=P(i*60),b=P(i*60+60),c=i*60+30;
+    const tx=r?`<tspan x="100" y="46" font-size="20">${r}</tspan><tspan x="100" y="60" font-size="10">REDO</tspan>`:`<tspan x="100" y="40" font-size="10">Better luck</tspan><tspan x="100" y="52" font-size="10">next time</tspan>`;
+    return `<path d="M100 100L${a[0]} ${a[1]}A96 96 0 0 1 ${b[0]} ${b[1]}Z" fill="${i%2?'#1b1b1b':'#0b0b0b'}" stroke="#fff" stroke-opacity=".5" stroke-width="1"/><text transform="rotate(${c} 100 100)" x="100" text-anchor="middle" fill="#fff" stroke="none" font-family="Fredoka,sans-serif" font-weight="600">${tx}</text>`}).join('')+'<circle cx="100" cy="100" r="96" fill="none" stroke="#fff" stroke-width="2"/>'}
+
+// ---------- events ----------
+document.addEventListener('click',async e=>{
+  const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);
+  if(!ST)return;
+  if(e.target.closest('[data-copy]'))copyText(LINK());
+  if(e.target.closest('[data-share]'))openLink('https://t.me/share/url?url='+encodeURIComponent(LINK())+'&text='+encodeURIComponent('Join me on REDO Mining'));
+  const b=e.target.closest('[data-buy]');if(b)buy(+b.dataset.buy);
+  const a=e.target.closest('[data-tg]');if(a){const t=T(a.dataset.tg);openLink(t.url);act('task_verify',{task_id:t.id},r=>'+'+r.reward+' REDO')}
+});
+const collect=()=>{if(!ST.user.verified){toast('Verify your account first');go('wallet');return}act('claim',{},r=>'Collected '+f(r.amount)+' REDO')};
+$('#collect').onclick=$('#scollect').onclick=collect;
+$('#checkin').onclick=()=>act('checkin',{},r=>'Day '+r.day+': +'+r.reward+' REDO');
+$('#spin').onclick=spin;
+$('#pcopy').onclick=()=>copyText('Mine REDO every day for free in Telegram. Open the app: '+LINK());
+$('#psend').onclick=async()=>{const l=$('#plink').value.trim();if(!/^https?:\/\/\S+$/i.test(l))return toast('Enter the link of your post');
+  const j=await act('promo_submit',{link:l},'Submitted. Waiting for admin approval');if(j)$('#plink').value=''};
+$('#rclaim').onclick=()=>act('referral_claim',{},r=>'+'+f(r.amount)+' REDO');
+$('#wd').onclick=()=>act('withdraw',{},r=>'Request sent. You receive '+f(r.net)+' REDO after approval');
+$('#apay').onclick=verifyFlow;
+$('#wconn').onclick=()=>{if(!tc)return toast('Wallet module did not load');tc.wallet?tc.disconnect():tc.openModal()};
+$('#wcp').onclick=()=>{const a=(tc&&tc.wallet)?tc.wallet.account.address:ST&&ST.user.wallet;a?copyText(a):toast('No wallet connected')};
+
+// ---------- DEMO mode (only when CFG.API is not set): fake backend that lives in this page ----------
+const DM_MINERS=[['basic','Basic',1.5,36],['advance','Advance',3,48],['pro','Pro',5,60],['ultra','Ultra',10,84],['legacy','Legacy',25,120]].map(x=>({id:x[0],name:x[1],price_ton:x[2],daily:x[3],days:30}));
+const DM_TASKS=[['Jetton Is Here','Jetton_is_here'],['Hydra News','HYDRA_NEWS_APP'],['Crypto Clarity News','CryptoClarity_News'],['Promote Your Post','PROMOTE_YOUR_POST']].map((x,i)=>({id:i+1,kind:'telegram',title:x[0],url:'https://t.me/'+x[1],reward_min:10,reward_max:10}));
+const M={u:{id:777,username:'demo_user',first_name:'Demo',photo_url:null,balance:0,earned:0,wallet:null,verified:false,joined:new Date().toISOString()},last:Date.now(),miners:[],day:0,done:false,spun:false,tg:{},posts:[],wd:[],order:null};
+const dmRate=()=>24+M.miners.reduce((a,m)=>a+m.daily,0),dmPend=()=>dmRate()/864e5*Math.min(Date.now()-M.last,288e5);
+const dmAdd=n=>{M.u.balance+=n;M.u.earned+=n};
+function dmState(){return{user:{...M.u,level:Math.min(1000,Math.floor(M.u.balance/100)+1)},
+  mining:{pending:dmPend(),rate_per_day:dmRate(),cap_hours:8,last_claim_at:new Date(M.last).toISOString()},
+  my_miners:M.miners.map((m,i)=>({id:i,miner:m.name,daily:m.daily,expires_at:new Date(m.exp).toISOString()})),has_bought_miner:M.miners.length>0,miners:DM_MINERS,
+  checkin:{day:M.day,done_today:M.done},spin_done_today:M.spun,tasks:DM_TASKS.map(t=>({...t,done_today:!!M.tg[t.id],done_ever:!!M.tg[t.id]})),promo_posts:M.posts,
+  referral:{enabled:true,pct:5,friends:0,pending:0,claimed:0},withdrawals:M.wd,
+  rules:{promo_post_reward:35,min_withdraw:1000,hold_pct:25,withdraw_fee:50,verify_fee_ton:0.5,ad_price_ton:5,ad_hours:24}}}
+function mockApi(action,b){
+  const E=c=>new Error(c),ok=r=>({result:r,state:dmState()}),ver=()=>{if(!M.u.verified)throw E('NOT_VERIFIED')};
+  switch(action){
+    case'state':return{state:dmState()};
+    case'payouts':return{payouts:[]};
+    case'wallet':M.u.wallet=b.address;return{state:dmState()};
+    case'claim':{ver();const a=Math.round(dmPend()*1e4)/1e4;if(a<0.01)throw E('NOTHING_TO_COLLECT');M.last=Date.now();dmAdd(a);return ok({amount:a})}
+    case'checkin':{ver();if(M.done)throw E('ALREADY_DONE');M.day=M.day>=30?1:M.day+1;M.done=true;const r=M.day%7?1:7;dmAdd(r);return ok({day:M.day,reward:r})}
+    case'spin':{ver();if(M.spun)throw E('ALREADY_DONE');const W=[28,30,3,12,20,7],V=[1,0,5,2.5,2,4];let x=Math.random()*100,i=0;while(i<5&&x>=W[i]){x-=W[i];i++}
+      M.spun=true;dmAdd(V[i]);return ok({index:i,reward:V[i]})}
+    case'task_verify':{ver();const t=DM_TASKS.find(t=>t.id===b.task_id);if(!t)throw E('TASK_UNAVAILABLE');if(M.tg[t.id])throw E('ALREADY_DONE');M.tg[t.id]=1;dmAdd(10);return ok({reward:10})}
+    case'promo_submit':{ver();if(!/^https?:\/\/\S+$/i.test(b.link))throw E('INVALID_LINK');if(M.posts.some(p=>p.link.toLowerCase()===b.link.toLowerCase()))throw E('DUPLICATE_LINK');
+      if(M.posts.filter(p=>p.status==='pending').length>=5)throw E('TOO_MANY_PENDING');M.posts.unshift({id:M.posts.length+1,link:b.link,status:'pending',reward:null,note:null,created_at:new Date().toISOString()});return ok({id:M.posts.length})}
+    case'referral_claim':throw E('NOTHING_TO_COLLECT');
+    case'order_create':{if(b.kind==='verify'){if(M.u.verified)throw E('ALREADY_VERIFIED');M.order={kind:'verify'};return{order_id:'demo',to:'UQDEMO',amount_ton:0.5,amount_nano:'500000000',comment:'REDO-DEMO'}}
+      ver();const m=DM_MINERS.find(x=>x.id===b.miner_id);if(!m)throw E('BAD_MINER');M.order={kind:'miner',m};return{order_id:'demo',to:'UQDEMO',amount_ton:m.price_ton,amount_nano:String(m.price_ton*1e9),comment:'REDO-DEMO'}}
+    case'order_check':{if(M.order.kind==='verify')M.u.verified=true;else M.miners.push({name:M.order.m.name,daily:M.order.m.daily,exp:Date.now()+30*864e5});if(M.order.kind==='miner'&&M.miners.length===1)M.last=Math.min(M.last,Date.now());M.order=null;return{status:'paid',state:dmState()}}
+    case'withdraw':{ver();if(!M.u.wallet)throw E('NO_WALLET');if(!M.miners.length)throw E('NEED_MINER');if(M.wd.some(w=>w.status==='pending'))throw E('PENDING_EXISTS');
+      const av=Math.floor(M.u.balance*.75);if(av<1000)throw E('BELOW_MIN');M.u.balance-=av;const w={id:M.wd.length+1,amount:av,fee:50,net:av-50,status:'pending'};M.wd.unshift(w);return ok({id:w.id,amount:av,fee:50,net:av-50})}
+  }throw E('UNKNOWN_ACTION')}
+function fakeTon(){const cbs=[],o={wallet:null,onStatusChange(cb){cbs.push(cb);return()=>{const i=cbs.indexOf(cb);if(i>=0)cbs.splice(i,1)}},onModalStateChange(){return()=>{}},
+  async openModal(){await sleep(400);o.wallet={account:{address:'0:'+'d'.repeat(64)}};cbs.slice().forEach(cb=>cb(o.wallet))},
+  async sendTransaction(){await sleep(300)},async disconnect(){o.wallet=null;cbs.slice().forEach(cb=>cb(null))}};return o}
+
+// ---------- start ----------
+wheel();
+(async()=>{
+  try{const j=await api('state');ST=j.state;T0=Date.now()}
+  catch(e){return fatal(e.message==='BAD_AUTH'?'Please open this app from Telegram.':e.message==='NOT_CONFIGURED'?'Backend is not configured yet. Set the API address in index.html (CFG).':'Could not connect to the server. Please try again later.')}
+  initTon();render();loadPayouts();roll();if(DEMO)$('#demo').style.display='block';
+  setInterval(tick,300);setInterval(roll,1000);setInterval(()=>refresh().catch(()=>{}),60000)})();
+</script></body></html>
