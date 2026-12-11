@@ -341,7 +341,7 @@ $('#wconn').onclick=()=>{if(!tc)return toast('Wallet module did not load');tc.wa
 $('#wcp').onclick=()=>{const a=(tc&&tc.wallet)?tc.wallet.account.address:ST&&ST.user.wallet;a?copyText(a):toast('No wallet connected')};
 
 // ---------- DEMO mode (only when CFG.API is not set): fake backend that lives in this page ----------
-const DM_MINERS=[['basic','Basic',1.5,36],['advance','Advance',3,48],['pro','Pro',5,60],['ultra','Ultra',10,84],['legacy','Legacy',25,120]].map(x=>({id:x[0],name:x[1],price_ton:x[2],daily:x[3],days:30}));
+const DM_MINERS=[['basic','Basic',1.5,36],['advance','Advance',3,48],['pro','Pro',5,60],['ultra','Ultra',10,120],['legacy','Legacy',25,300]].map(x=>({id:x[0],name:x[1],price_ton:x[2],daily:x[3],days:30}));
 const DM_TASKS=[['Jetton Is Here','Jetton_is_here'],['Hydra News','HYDRA_NEWS_APP'],['Crypto Clarity News','CryptoClarity_News'],['Promote Your Post','PROMOTE_YOUR_POST']].map((x,i)=>({id:i+1,kind:'telegram',title:x[0],url:'https://t.me/'+x[1],reward_min:10,reward_max:10}));
 const M={u:{id:777,username:'demo_user',first_name:'Demo',photo_url:null,balance:0,earned:0,wallet:null,verified:false,joined:new Date().toISOString()},last:Date.now(),miners:[],day:0,done:false,spun:false,tg:{},posts:[],wd:[],order:null};
 const dmRate=()=>24+M.miners.reduce((a,m)=>a+m.daily,0),dmPend=()=>dmRate()/864e5*Math.min(Date.now()-M.last,288e5);
